@@ -1,0 +1,33 @@
+{
+  "name": "browser-profile-migrator",
+  "version": "0.1.0",
+  "description": "Migrate cookies, bookmarks, history, and tabs between Chromium browsers on Windows",
+  "module": "src/index.ts",
+  "type": "module",
+  "private": true,
+  "bin": {
+    "profile-migrator": "./src/index.ts"
+  },
+  "scripts": {
+    "start": "bun run src/index.ts",
+    "detect": "bun run src/index.ts detect",
+    "inspect": "bun run src/index.ts inspect",
+    "backup": "bun run src/index.ts backup",
+    "migrate": "bun run src/index.ts migrate",
+    "typecheck": "bun check",
+    "check": "bun check",
+    "compile": "bun build --compile --minify --outfile dist/profile-migrator.exe src/index.ts",
+    "compile:dev": "bun build --compile --outfile dist/profile-migrator.exe src/index.ts"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.5",
+    "typescript": "^7.0.2"
+  },
+  "peerDependencies": {
+    "typescript": "^7"
+  },
+  "dependencies": {
+    "commander": "^15.1.0",
+    "zod": "^4.6.7"
+  }
+}
