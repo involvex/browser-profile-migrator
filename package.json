@@ -1,5 +1,6 @@
 {
-  "name": "browser-profile-migrator",
+  "name": "@involvex/browser-profile-migrator",
+  "author": "Involvex",
   "version": "0.2.0",
   "description": "Migrate cookies, bookmarks, history, and tabs between Chromium browsers on Windows; portable export/import including Android via CDP",
   "license": "MIT",
