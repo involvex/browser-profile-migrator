@@ -4,6 +4,9 @@ node_modules
 # migration backups (may contain profile data)
 backups/
 
+# portable exports (may contain plaintext cookies)
+exports/
+
 # output
 out
 dist

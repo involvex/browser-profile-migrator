@@ -31,6 +31,37 @@ export type MigrateOptions = {
   cookieConflict: CookieConflictMode;
 };
 
+export type ExportOptions = {
+  source: BrowserId;
+  sourceProfile: string;
+  outPath?: string;
+  includeCookies: boolean;
+  includeBookmarks: boolean;
+  includeHistory: boolean;
+  includeTabs: boolean;
+};
+
+export type ImportOptions = {
+  archivePath: string;
+  /** Desktop target browser; unused when android is true. */
+  target?: BrowserId;
+  targetProfile: string;
+  dryRun: boolean;
+  includeCookies: boolean;
+  includeBookmarks: boolean;
+  includeHistory: boolean;
+  includeTabs: boolean;
+  cookieConflict: CookieConflictMode;
+  android: boolean;
+  /** HTTP base for adb-forwarded DevTools, e.g. http://127.0.0.1:9222 */
+  cdpEndpoint: string;
+};
+
+export type PortableTab = {
+  url: string;
+  title?: string;
+};
+
 export type ModuleResult = {
   module: string;
   ok: boolean;

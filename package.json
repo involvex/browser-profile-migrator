@@ -1,12 +1,44 @@
 {
   "name": "browser-profile-migrator",
-  "version": "0.1.0",
-  "description": "Migrate cookies, bookmarks, history, and tabs between Chromium browsers on Windows",
-  "module": "src/index.ts",
+  "version": "0.2.0",
+  "description": "Migrate cookies, bookmarks, history, and tabs between Chromium browsers on Windows; portable export/import including Android via CDP",
+  "license": "MIT",
   "type": "module",
-  "private": true,
+  "module": "src/index.ts",
   "bin": {
     "profile-migrator": "./src/index.ts"
+  },
+  "files": [
+    "src",
+    "LICENSE",
+    "README.md"
+  ],
+  "engines": {
+    "bun": ">=1.1.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/involvex/browser-profile-migrator.git"
+  },
+  "bugs": {
+    "url": "https://github.com/involvex/browser-profile-migrator/issues"
+  },
+  "homepage": "https://github.com/involvex/browser-profile-migrator#readme",
+  "keywords": [
+    "chromium",
+    "chrome",
+    "edge",
+    "brave",
+    "cookies",
+    "migration",
+    "cdp",
+    "windows",
+    "android",
+    "browser-profile",
+    "devtools"
+  ],
+  "publishConfig": {
+    "access": "public"
   },
   "scripts": {
     "start": "bun run src/index.ts",
@@ -14,8 +46,11 @@
     "inspect": "bun run src/index.ts inspect",
     "backup": "bun run src/index.ts backup",
     "migrate": "bun run src/index.ts migrate",
+    "export": "bun run src/index.ts export",
+    "import": "bun run src/index.ts import",
     "build": "bun run compile",
     "prebuild": "bun fmt . && bun typecheck && bun lint --fix",
+    "prepack": "bun run typecheck",
     "typecheck": "bun check",
     "check": "bun check",
     "compile": "bun build --compile --minify --outfile dist/profile-migrator.exe src/index.ts",
@@ -25,11 +60,7 @@
     "@types/bun": "^1.4.5",
     "typescript": "^7.0.2"
   },
-  "peerDependencies": {
-    "typescript": "^7"
-  },
   "dependencies": {
-    "commander": "^15.1.0",
-    "zod": "^4.6.7"
+    "commander": "^15.1.0"
   }
 }

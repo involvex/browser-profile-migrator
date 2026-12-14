@@ -5,7 +5,16 @@ import { backupProfile } from "./backup/backup.ts";
 import { resolveProfilePath } from "./browser/profiles.ts";
 import { inspectProfile } from "./inspect/inspect.ts";
 import { runMigrate } from "./migrate/run.ts";
-import type { BrowserId, CookieConflictMode, MigrateOptions } from "./types.ts";
+import { runExport } from "./export/run.ts";
+import { runImport } from "./import/run.ts";
+import type {
+  BrowserId,
+  CookieConflictMode,
+  ExportOptions,
+  ImportOptions,
+  MigrateOptions,
+  ModuleResult,
+} from "./types.ts";
 
 function printDetect(): Promise<void> {
   return detectBrowsers().then((browsers) => {
@@ -34,7 +43,7 @@ export function buildCli(): Command {
   program
     .name("profile-migrator")
     .description(
-      "Migrate cookies, bookmarks, history, and tabs between Chromium browsers on Windows",
+      "Migrate cookies, bookmarks, history, and tabs between Chromium browsers (Windows desktop + Android via adb CDP)",
     )
     .version("0.1.0");
 
@@ -148,20 +157,129 @@ export function buildCli(): Command {
       },
     );
 
+  program
+    .command("export")
+    .description(
+      "Export a portable archive (./exports/*.bpm.gz) with CDP cookies + files",
+    )
+    .argument("<browser>", "Source browser id")
+    .option("-p, --profile <name>", "Profile directory name", "Default")
+    .option("-o, --out <path>", "Output .bpm.gz path")
+    .option("--cookies", "Include decrypted cookies via CDP", true)
+    .option("--no-cookies", "Skip cookies")
+    .option("--bookmarks", "Include Bookmarks file", true)
+    .option("--no-bookmarks", "Skip bookmarks")
+    .option("--history", "Include History/Favicons", true)
+    .option("--no-history", "Skip history")
+    .option("--tabs", "Include open tab URLs", false)
+    .option("--no-tabs", "Skip tabs")
+    .action(
+      async (
+        browserRaw: string,
+        opts: {
+          profile: string;
+          out?: string;
+          cookies?: boolean;
+          bookmarks?: boolean;
+          history?: boolean;
+          tabs?: boolean;
+        },
+      ) => {
+        const source = parseBrowserId(browserRaw);
+        const options: ExportOptions = {
+          source,
+          sourceProfile: opts.profile,
+          outPath: opts.out,
+          includeCookies: opts.cookies !== false,
+          includeBookmarks: opts.bookmarks !== false,
+          includeHistory: opts.history !== false,
+          includeTabs: Boolean(opts.tabs),
+        };
+        await executeExport(options);
+      },
+    );
+
+  program
+    .command("import")
+    .description(
+      "Import a portable .bpm.gz into a desktop browser or Android via CDP",
+    )
+    .argument("<archive>", "Path to .bpm.gz archive")
+    .argument("[target]", "Target browser id (desktop; omit with --android)")
+    .option("-p, --profile <name>", "Target profile directory", "Default")
+    .option("--android", "Import cookies/tabs via adb-forwarded CDP", false)
+    .option(
+      "--cdp-endpoint <url>",
+      "DevTools HTTP base (Android)",
+      "http://127.0.0.1:9222",
+    )
+    .option("--dry-run", "Plan only; do not write", false)
+    .option("--cookies", "Import cookies", true)
+    .option("--no-cookies", "Skip cookies")
+    .option("--bookmarks", "Import bookmarks (desktop)", true)
+    .option("--no-bookmarks", "Skip bookmarks")
+    .option("--history", "Import history (desktop)", true)
+    .option("--no-history", "Skip history")
+    .option("--tabs", "Open tab URLs", false)
+    .option("--no-tabs", "Skip tabs")
+    .option("--cookie-conflict <mode>", "replace | skip", "replace")
+    .action(
+      async (
+        archive: string,
+        targetPos: string | undefined,
+        opts: {
+          profile: string;
+          android?: boolean;
+          cdpEndpoint?: string;
+          dryRun?: boolean;
+          cookies?: boolean;
+          bookmarks?: boolean;
+          history?: boolean;
+          tabs?: boolean;
+          cookieConflict?: string;
+        },
+      ) => {
+        const android = Boolean(opts.android);
+        const conflict = (opts.cookieConflict ??
+          "replace") as CookieConflictMode;
+        if (conflict !== "replace" && conflict !== "skip") {
+          throw new Error('--cookie-conflict must be "replace" or "skip"');
+        }
+
+        let target: BrowserId | undefined;
+        if (!android) {
+          if (!targetPos) {
+            throw new Error(
+              "Desktop import requires <target> browser id, or pass --android",
+            );
+          }
+          target = parseBrowserId(targetPos);
+        }
+
+        const options: ImportOptions = {
+          archivePath: archive,
+          target,
+          targetProfile: opts.profile,
+          dryRun: Boolean(opts.dryRun),
+          includeCookies: opts.cookies !== false,
+          includeBookmarks: android ? false : opts.bookmarks !== false,
+          includeHistory: android ? false : opts.history !== false,
+          includeTabs: Boolean(opts.tabs),
+          cookieConflict: conflict,
+          android,
+          cdpEndpoint: opts.cdpEndpoint ?? "http://127.0.0.1:9222",
+        };
+        await executeImport(options);
+      },
+    );
+
   return program;
 }
 
-async function executeMigrate(options: MigrateOptions): Promise<void> {
-  console.log(
-    `${options.dryRun ? "[dry-run] " : ""}Migrate ${options.source}/${options.sourceProfile} → ${options.target}/${options.targetProfile}`,
-  );
-  console.log(
-    `Modules: cookies=${options.includeCookies} bookmarks=${options.includeBookmarks} history=${options.includeHistory} tabs=${options.includeTabs}`,
-  );
-  console.log("");
-
-  const { results, backupPath } = await runMigrate(options);
-
+function printResults(
+  results: ModuleResult[],
+  backupPath: string | null,
+): void {
   if (backupPath) {
     console.log(`Backup: ${backupPath}`);
     console.log("");
@@ -179,6 +297,63 @@ async function executeMigrate(options: MigrateOptions): Promise<void> {
   if (failed.length > 0) {
     process.exitCode = 1;
   }
+}
+
+async function executeMigrate(options: MigrateOptions): Promise<void> {
+  console.log(
+    `${options.dryRun ? "[dry-run] " : ""}Migrate ${options.source}/${options.sourceProfile} → ${options.target}/${options.targetProfile}`,
+  );
+  console.log(
+    `Modules: cookies=${options.includeCookies} bookmarks=${options.includeBookmarks} history=${options.includeHistory} tabs=${options.includeTabs}`,
+  );
+  console.log("");
+
+  const { results, backupPath } = await runMigrate(options);
+  printResults(results, backupPath);
+}
+
+async function executeExport(options: ExportOptions): Promise<void> {
+  console.warn(
+    "Warning: export archives may contain plaintext session cookies. Treat .bpm.gz as a secret.",
+  );
+  console.log(
+    `Export ${options.source}/${options.sourceProfile}` +
+      (options.outPath ? ` → ${options.outPath}` : " → ./exports/"),
+  );
+  console.log(
+    `Modules: cookies=${options.includeCookies} bookmarks=${options.includeBookmarks} history=${options.includeHistory} tabs=${options.includeTabs}`,
+  );
+  console.log("");
+
+  const { archivePath, results } = await runExport(options);
+  console.log(`Archive: ${archivePath}`);
+  console.log("");
+  printResults(results, null);
+}
+
+async function executeImport(options: ImportOptions): Promise<void> {
+  if (options.android) {
+    console.log(
+      `${options.dryRun ? "[dry-run] " : ""}Import ${options.archivePath} → Android CDP (${options.cdpEndpoint})`,
+    );
+    console.log(
+      `Modules: cookies=${options.includeCookies} tabs=${options.includeTabs}`,
+    );
+    console.log(
+      "Prerequisite: adb forward tcp:9222 localabstract:chrome_devtools_remote",
+    );
+  } else {
+    console.log(
+      `${options.dryRun ? "[dry-run] " : ""}Import ${options.archivePath} → ${options.target}/${options.targetProfile}`,
+    );
+    console.log(
+      `Modules: cookies=${options.includeCookies} bookmarks=${options.includeBookmarks} history=${options.includeHistory} tabs=${options.includeTabs}`,
+    );
+  }
+  console.log("");
+
+  const { results, backupPath } = await runImport(options);
+  printResults(results, backupPath);
 }
 
 export type { BrowserId };

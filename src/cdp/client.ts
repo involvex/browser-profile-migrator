@@ -39,16 +39,40 @@ function readDevToolsActivePort(userDataDir: string): {
   return { port, wsPath: lines[1]! };
 }
 
-async function fetchBrowserWsUrl(port: number): Promise<string> {
-  const res = await fetch(`http://127.0.0.1:${port}/json/version`);
+function normalizeDevToolsHttpBase(baseUrl: string): string {
+  const trimmed = baseUrl.trim().replace(/\/+$/, "");
+  if (!/^https?:\/\//i.test(trimmed)) {
+    return `http://${trimmed}`;
+  }
+  return trimmed;
+}
+
+async function fetchBrowserWsUrlFromHttp(baseUrl: string): Promise<string> {
+  const base = normalizeDevToolsHttpBase(baseUrl);
+  const res = await fetch(`${base}/json/version`);
   if (!res.ok) {
-    throw new Error(`CDP /json/version failed: HTTP ${res.status}`);
+    throw new Error(`CDP /json/version failed: HTTP ${res.status} (${base})`);
   }
   const data = (await res.json()) as { webSocketDebuggerUrl?: string };
   if (!data.webSocketDebuggerUrl) {
     throw new Error("CDP version endpoint missing webSocketDebuggerUrl");
   }
-  return data.webSocketDebuggerUrl;
+  // adb forward often advertises ws://localhost or a phone hostname; rewrite to the HTTP host.
+  const advertised = new URL(data.webSocketDebuggerUrl);
+  const httpBase = new URL(base);
+  advertised.hostname = httpBase.hostname;
+  if (httpBase.port) {
+    advertised.port = httpBase.port;
+  }
+  if (advertised.protocol === "ws:" || advertised.protocol === "wss:") {
+    return advertised.toString();
+  }
+  advertised.protocol = httpBase.protocol === "https:" ? "wss:" : "ws:";
+  return advertised.toString();
+}
+
+async function fetchBrowserWsUrl(port: number): Promise<string> {
+  return fetchBrowserWsUrlFromHttp(`http://127.0.0.1:${port}`);
 }
 
 function connectWs(url: string): Promise<WebSocket> {
@@ -159,6 +183,19 @@ export async function connectExistingCdp(
     const ws = await connectWs(wsUrl);
     return wrapConnection(ws);
   }
+}
+
+/**
+ * Connect to a DevTools HTTP endpoint (desktop or adb-forwarded Android).
+ * Example: connectToDevToolsHttp("http://127.0.0.1:9222") after
+ * `adb forward tcp:9222 localabstract:chrome_devtools_remote`.
+ */
+export async function connectToDevToolsHttp(
+  baseUrl: string,
+): Promise<CdpConnection> {
+  const wsUrl = await fetchBrowserWsUrlFromHttp(baseUrl);
+  const ws = await connectWs(wsUrl);
+  return wrapConnection(ws);
 }
 
 export type LaunchCdpOptions = {
