@@ -50,15 +50,15 @@ bun run src/index.ts migrate edge brave-nightly --no-bookmarks --no-history --ta
 
 ### Flags
 
-| Flag | Default | Meaning |
-|------|---------|---------|
-| `--dry-run` | off | Do not write |
-| `--cookies` / `--no-cookies` | on | CDP cookie transfer |
-| `--bookmarks` / `--no-bookmarks` | on | Merge into `Importiert aus …` |
-| `--history` / `--no-history` | on | Merge History SQLite |
-| `--tabs` / `--no-tabs` | off | Re-open page URLs (Session_* SNSS + CDP) |
-| `--profile` | `Default` | Profile for both sides |
-| `--cookie-conflict` | `replace` | `replace` or `skip` |
+| Flag                             | Default   | Meaning                                  |
+| -------------------------------- | --------- | ---------------------------------------- |
+| `--dry-run`                      | off       | Do not write                             |
+| `--cookies` / `--no-cookies`     | on        | CDP cookie transfer                      |
+| `--bookmarks` / `--no-bookmarks` | on        | Merge into `Importiert aus …`            |
+| `--history` / `--no-history`     | on        | Merge History SQLite                     |
+| `--tabs` / `--no-tabs`           | off       | Re-open page URLs (Session_* SNSS + CDP) |
+| `--profile`                      | `Default` | Profile for both sides                   |
+| `--cookie-conflict`              | `replace` | `replace` or `skip`                      |
 
 ## How cookies work
 

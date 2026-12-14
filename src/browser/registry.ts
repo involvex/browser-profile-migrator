@@ -108,12 +108,7 @@ export const BROWSER_DEFINITIONS: BrowserDefinition[] = [
     displayName: "Opera GX",
     userDataRelative: join("Opera Software", "Opera GX Stable"),
     executableCandidates: [
-      join(
-        localAppData(),
-        "Programs",
-        "Opera GX",
-        "opera.exe",
-      ),
+      join(localAppData(), "Programs", "Opera GX", "opera.exe"),
     ],
     processNames: ["opera"],
   },

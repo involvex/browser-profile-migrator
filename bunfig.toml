@@ -1,0 +1,11 @@
+[fmt]
+# printWidth = 100
+# semi = false
+
+[lint]
+typeAware = true # also run the rules that need types
+
+[lint.rules]
+"preserve-caught-error" = "off"
+# "no-console" = "warn"
+# "eqeqeq" = ["error", "smart"]

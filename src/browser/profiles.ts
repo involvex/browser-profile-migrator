@@ -36,7 +36,9 @@ export function listProfiles(userDataDir: string): ProfileInfo[] {
   const localStatePath = join(userDataDir, "Local State");
   if (existsSync(localStatePath)) {
     try {
-      const raw = JSON.parse(readFileSync(localStatePath, "utf8")) as LocalState;
+      const raw = JSON.parse(
+        readFileSync(localStatePath, "utf8"),
+      ) as LocalState;
       infoCache = raw.profile?.info_cache ?? {};
     } catch {
       // ignore malformed Local State

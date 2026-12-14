@@ -7,6 +7,7 @@
 - `bun run src/index.ts backup <browser> [-p Default]` — write `./backups/*.bak.gz`
 - `bun run src/index.ts migrate edge brave-nightly [--dry-run] [--tabs]`
 - `bun run typecheck` / `bun check` — TypeScript check
+- `bun run prebuild` — fmt + typecheck + lint (runs before `build`)
 - `bun run compile` — Windows exe under `dist/profile-migrator.exe`
 - Cookies need CDP (browser open or launched with `--remote-debugging-port`)
 - Tabs prefer `Sessions/Session_*` SNSS (sleeping Edge tabs miss CDP); CDP is fallback/merge

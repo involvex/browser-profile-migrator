@@ -5,10 +5,7 @@ import type { DetectedBrowser } from "../types.ts";
 import { resolveProfilePath } from "../browser/profiles.ts";
 import { cleanupFiles, tempPath } from "../utils/temp.ts";
 
-function safeCountSqlite(
-  dbPath: string,
-  sql: string,
-): number | null {
+function safeCountSqlite(dbPath: string, sql: string): number | null {
   if (!existsSync(dbPath)) {
     return null;
   }

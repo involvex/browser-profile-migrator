@@ -52,11 +52,11 @@ type VisitRow = {
   incremented_omnibox_typed_score?: number;
 };
 
-export async function migrateHistory(opts: {
+export function migrateHistory(opts: {
   sourceProfilePath: string;
   targetProfilePath: string;
   dryRun: boolean;
-}): Promise<ModuleResult> {
+}): ModuleResult {
   const srcHistory = historyPath(opts.sourceProfilePath);
   const dstHistory = historyPath(opts.targetProfilePath);
 
@@ -118,9 +118,10 @@ export async function migrateHistory(opts: {
     // Work on a writable copy, then replace target.
     const workDb = new Database(dstTmp);
 
-    const existingUrls = workDb
-      .query(`SELECT id, url FROM urls`)
-      .all() as { id: number; url: string }[];
+    const existingUrls = workDb.query(`SELECT id, url FROM urls`).all() as {
+      id: number;
+      url: string;
+    }[];
     const urlToId = new Map(existingUrls.map((r) => [r.url, r.id]));
 
     const existingVisitKeys = new Set(
@@ -174,13 +175,7 @@ export async function migrateHistory(opts: {
         const existing = urlToId.get(row.url);
         if (existing != null) {
           srcIdToDstId.set(row.id, existing);
-          updateUrl.run(
-            row.title ?? "",
-            0,
-            0,
-            row.last_visit_time,
-            existing,
-          );
+          updateUrl.run(row.title ?? "", 0, 0, row.last_visit_time, existing);
           continue;
         }
         maxUrlId += 1;
@@ -227,7 +222,7 @@ export async function migrateHistory(opts: {
       workDb.exec("COMMIT");
     } catch (e) {
       workDb.exec("ROLLBACK");
-      throw e;
+      throw e instanceof Error ? e : new Error(String(e));
     }
 
     workDb.close();

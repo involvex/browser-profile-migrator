@@ -38,9 +38,7 @@ export async function isBrowserRunning(
 
 async function isBraveVariantRunning(def: BrowserDefinition): Promise<boolean> {
   const marker =
-    def.id === "brave-nightly"
-      ? "Brave-Browser-Nightly"
-      : "Brave-Browser\\";
+    def.id === "brave-nightly" ? "Brave-Browser-Nightly" : "Brave-Browser\\";
   const script = `
 $procs = Get-CimInstance Win32_Process -Filter "Name='brave.exe'" -ErrorAction SilentlyContinue
 $hit = $false
@@ -51,10 +49,10 @@ foreach ($p in $procs) {
 if ($hit) { '1' } else { '0' }
 `.trim();
 
-  const proc = Bun.spawn(
-    ["powershell", "-NoProfile", "-Command", script],
-    { stdout: "pipe", stderr: "pipe" },
-  );
+  const proc = Bun.spawn(["powershell", "-NoProfile", "-Command", script], {
+    stdout: "pipe",
+    stderr: "pipe",
+  });
   const out = (await new Response(proc.stdout).text()).trim();
   await proc.exited;
   return out === "1";

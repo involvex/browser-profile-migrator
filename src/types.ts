@@ -1,10 +1,5 @@
 export type BrowserId =
-  | "edge"
-  | "chrome"
-  | "brave"
-  | "brave-nightly"
-  | "vivaldi"
-  | "opera-gx";
+  "edge" | "chrome" | "brave" | "brave-nightly" | "vivaldi" | "opera-gx";
 
 export type ProfileInfo = {
   id: string;

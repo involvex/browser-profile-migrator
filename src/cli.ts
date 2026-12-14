@@ -67,10 +67,7 @@ export function buildCli(): Command {
       false,
     )
     .action(
-      async (
-        browserRaw: string,
-        opts: { profile: string; full?: boolean },
-      ) => {
+      async (browserRaw: string, opts: { profile: string; full?: boolean }) => {
         const id = parseBrowserId(browserRaw);
         const browser = await requireBrowser(id);
         const profilePath = resolveProfilePath(
@@ -106,11 +103,7 @@ export function buildCli(): Command {
     .option("--no-history", "Skip history")
     .option("--tabs", "Migrate open tabs via CDP", false)
     .option("--no-tabs", "Skip tabs")
-    .option(
-      "--cookie-conflict <mode>",
-      "replace | skip",
-      "replace",
-    )
+    .option("--cookie-conflict <mode>", "replace | skip", "replace")
     .action(
       async (
         sourcePos: string,
@@ -132,7 +125,8 @@ export function buildCli(): Command {
         const source = parseBrowserId(opts.source ?? sourcePos);
         const target = parseBrowserId(opts.target ?? targetPos);
         const profile = opts.profile ?? "Default";
-        const conflict = (opts.cookieConflict ?? "replace") as CookieConflictMode;
+        const conflict = (opts.cookieConflict ??
+          "replace") as CookieConflictMode;
         if (conflict !== "replace" && conflict !== "skip") {
           throw new Error('--cookie-conflict must be "replace" or "skip"');
         }

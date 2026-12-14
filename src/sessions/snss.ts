@@ -1,4 +1,10 @@
-import { copyFileSync, existsSync, readdirSync, statSync, unlinkSync } from "node:fs";
+import {
+  copyFileSync,
+  existsSync,
+  readdirSync,
+  statSync,
+  unlinkSync,
+} from "node:fs";
 import { join } from "node:path";
 import { randomUUID } from "node:crypto";
 import type { OpenTab } from "../types.ts";
@@ -205,7 +211,9 @@ function shouldKeepUrl(url: string): boolean {
   return !SKIP_URL_PREFIXES.some((p) => url.startsWith(p));
 }
 
-function parseSnssCommands(data: Uint8Array): { id: number; payload: Uint8Array }[] {
+function parseSnssCommands(
+  data: Uint8Array,
+): { id: number; payload: Uint8Array }[] {
   if (data.byteLength < 8) {
     return [];
   }
@@ -425,7 +433,15 @@ export async function getOpenTabsFromSession(
   }
 
   if (lastError) {
-    throw lastError;
+    if (lastError instanceof Error) {
+      throw lastError;
+    }
+    throw new Error(
+      typeof lastError === "string"
+        ? lastError
+        : "Failed to read Chromium session file",
+      { cause: lastError },
+    );
   }
   return [];
 }

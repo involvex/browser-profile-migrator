@@ -107,12 +107,12 @@ function chromeTimestamp(): string {
   return chrome.toString();
 }
 
-export async function migrateBookmarks(opts: {
+export function migrateBookmarks(opts: {
   sourceProfilePath: string;
   targetProfilePath: string;
   sourceDisplayName: string;
   dryRun: boolean;
-}): Promise<ModuleResult> {
+}): ModuleResult {
   const source = loadBookmarks(opts.sourceProfilePath);
   if (!source) {
     return {

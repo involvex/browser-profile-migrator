@@ -14,6 +14,8 @@
     "inspect": "bun run src/index.ts inspect",
     "backup": "bun run src/index.ts backup",
     "migrate": "bun run src/index.ts migrate",
+    "build": "bun run compile",
+    "prebuild": "bun fmt . && bun typecheck && bun lint --fix",
     "typecheck": "bun check",
     "check": "bun check",
     "compile": "bun build --compile --minify --outfile dist/profile-migrator.exe src/index.ts",

@@ -25,7 +25,12 @@ export function sanitizeCookiesForImport(cookies: CdpCookie[]): CdpCookie[] {
     if (!c.name || c.domain == null || c.path == null) {
       continue;
     }
-    if (!c.session && typeof c.expires === "number" && c.expires > 0 && c.expires < now) {
+    if (
+      !c.session &&
+      typeof c.expires === "number" &&
+      c.expires > 0 &&
+      c.expires < now
+    ) {
       continue;
     }
 
@@ -45,7 +50,9 @@ export function sanitizeCookiesForImport(cookies: CdpCookie[]): CdpCookie[] {
   return out;
 }
 
-export function cookieKey(c: Pick<CdpCookie, "domain" | "name" | "path" | "partitionKey">): string {
+export function cookieKey(
+  c: Pick<CdpCookie, "domain" | "name" | "path" | "partitionKey">,
+): string {
   const partition = c.partitionKey?.topLevelSite ?? "";
   return `${c.domain}\0${c.name}\0${c.path}\0${partition}`;
 }

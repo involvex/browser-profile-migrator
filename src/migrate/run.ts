@@ -63,7 +63,7 @@ export async function runMigrate(
   // --- File modules (target closed) ---
   if (options.includeBookmarks) {
     results.push(
-      await migrateBookmarks({
+      migrateBookmarks({
         sourceProfilePath,
         targetProfilePath,
         sourceDisplayName: sourceBrowser.displayName,
@@ -74,7 +74,7 @@ export async function runMigrate(
 
   if (options.includeHistory) {
     results.push(
-      await migrateHistory({
+      migrateHistory({
         sourceProfilePath,
         targetProfilePath,
         dryRun: options.dryRun,

@@ -4,7 +4,10 @@ import { spawn } from "node:child_process";
 
 export type CdpConnection = {
   ws: WebSocket;
-  send: <T = unknown>(method: string, params?: Record<string, unknown>) => Promise<T>;
+  send: <T = unknown>(
+    method: string,
+    params?: Record<string, unknown>,
+  ) => Promise<T>;
   close: () => void;
 };
 
@@ -93,9 +96,7 @@ function wrapConnection(ws: WebSocket): CdpConnection {
     }
     pending.delete(msg.id);
     if (msg.error) {
-      waiter.reject(
-        new Error(`CDP ${msg.error.code}: ${msg.error.message}`),
-      );
+      waiter.reject(new Error(`CDP ${msg.error.code}: ${msg.error.message}`));
       return;
     }
     waiter.resolve(msg.result);
